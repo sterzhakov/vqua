@@ -211,7 +211,7 @@ describe('Public API reconciliation', () => {
 
   })
 
-  xit('treats zero as a valid component and element key', () => {
+  it('treats zero as a valid component and element key', () => {
 
     class Row extends Component {
 
@@ -225,6 +225,15 @@ describe('Public API reconciliation', () => {
 
     expect(Row.v({ key: 0, id: 'component' }).key).toBe(0)
     expect(html.li({ key: 0 }, 'element').key).toBe(0)
+
+    const root = document.createElement('div')
+    const liveNodes = render(root, [], [keyedList([0, 1])])
+    const zero = root.firstChild.firstChild
+
+    render(root, liveNodes, [keyedList([1, 0])])
+
+    expect(root.firstChild.lastChild).toBe(zero)
+    expect(zero.getAttribute('data-vqua-key')).toBe('0')
 
   })
 

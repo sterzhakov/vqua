@@ -1,3 +1,4 @@
+const hasKey = require('../hasKey')
 const B = require('berries')
 const hookNode = require('../hookNode')
 const { INSTANCE_TYPE } = require('../../constants/nodeTypes')
@@ -24,7 +25,7 @@ module.exports = ({
     ? { ref: templateNode.ref }
     : {}
 
-  const keyParams = templateNode.key
+  const keyParams = hasKey(templateNode.key)
     ? { key: templateNode.key }
     : {}
 
@@ -49,3 +50,4 @@ module.exports = ({
   return newInstanceNode
 
 }
+

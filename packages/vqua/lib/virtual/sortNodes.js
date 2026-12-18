@@ -1,8 +1,9 @@
 const B = require('berries')
+const hasKey = require('./hasKey')
 
 
 const isKeyedNode = node => {
-  return Boolean(node && node.key)
+  return Boolean(node) && hasKey(node.key)
 }
 
 
@@ -34,7 +35,7 @@ const getLivePairForTemplate = (liveNode, templateNode, keyedLiveNodes) => {
 
 const wrapNodesWithTheirKeys = (nodes) => {
   return nodes.reduce((keyedNodes, node) => {
-    return (node && node.key)
+    return isKeyedNode(node)
       ? Object.assign({}, keyedNodes, { [node.key]: node })
       : keyedNodes
   }, {})

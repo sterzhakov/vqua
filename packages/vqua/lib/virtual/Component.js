@@ -1,3 +1,4 @@
+const hasKey = require('./hasKey')
 const B = require('berries')
 const humanizeNodes = require('./humanizeNodes')
 const countDomNodes = require('./countDomNodes')
@@ -38,7 +39,7 @@ class Base {
       ? { ref: props.ref }
       : {}
 
-    const keyParams = props.key
+    const keyParams = hasKey(props.key)
       ? { key: props.key }
       : {}
 
@@ -183,3 +184,4 @@ class Base {
 }
 
 module.exports = Base
+

@@ -1,3 +1,4 @@
+const hasKey = require('../hasKey')
 const { TAG_TYPE, TEXT_TYPE } = require('../../constants/nodeTypes')
 const tags = require('./tags')
 const B = require('berries')
@@ -8,7 +9,7 @@ const h = (tag, props = {}, childs) => {
     ? { ref: props.ref }
     : {}
 
-  const keyParams = props.key
+  const keyParams = hasKey(props.key)
     ? { key: props.key }
     : {}
 
@@ -37,3 +38,4 @@ tags.forEach((tag) => {
   }
 
 })
+

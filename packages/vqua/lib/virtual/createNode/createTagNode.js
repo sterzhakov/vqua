@@ -1,6 +1,7 @@
+const hasKey = require('../hasKey')
 module.exports = ({ templateNode }) => {
 
-  const keyParams = templateNode.key
+  const keyParams = hasKey(templateNode.key)
     ? { key: templateNode.key }
     : {}
 
@@ -15,7 +16,7 @@ module.exports = ({ templateNode }) => {
     childs: templateNode.childs,
   }
 
-  const propsParams = templateNode.key
+  const propsParams = hasKey(templateNode.key)
     ? {
         props: Object.assign({}, templateNode.props, {
           'data-vqua-key': templateNode.key
@@ -31,3 +32,4 @@ module.exports = ({ templateNode }) => {
   )
 
 }
+
