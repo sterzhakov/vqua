@@ -148,9 +148,16 @@ describe('Navigation', () => {
       navigation.navigate('/example')
     ).toBe(false)
 
-    expect(
-      navigation.navigate('/another-example') instanceof Promise
-    ).toBe(true)
+    const missingRouteNavigation = navigation.navigate('/another-example')
+
+    expect(missingRouteNavigation instanceof Promise).toBe(true)
+
+    return missingRouteNavigation.catch((error) => {
+
+      expect(error instanceof TypeError).toBe(true)
+      expect(error.message).toBe('route.action is not a function')
+
+    })
 
   })
 

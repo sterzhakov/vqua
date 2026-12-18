@@ -19,7 +19,7 @@ describe('Create patch nodes', () => {
         templateNodes: allNodes,
         filterNodes: (liveNodes, templateNodes) => {
 
-          const compareNodes = (a, b) => a.id < b.id
+          const compareNodes = (a, b) => b.id - a.id
 
           return {
             filteredLiveNodes: liveNodes.sort(compareNodes),

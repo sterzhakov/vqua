@@ -2,6 +2,9 @@
 
 Дата аудита: 2026-12-18.
 
+После аудита добавлены 20 проходящих public/integration scenarios и 6 отдельных
+pending regression scenarios. Их состояние описано в `docs/EXPECTED_FAILURES.md`.
+
 ## Область и метод
 
 Аудит выполнен по 84 исходным `*.spec.js` и 263 сценариям восьми библиотечных
@@ -134,4 +137,16 @@
 Каждый блок следует добавлять отдельно. Characterization текущего поведения нужно
 отделять от тестов желаемого поведения; ожидаемо падающие проверки фиксировать явно
 до изменения production-кода.
+
+## Выполнено на этапе 3
+
+- Public API initial/repeat render, props и последовательный state.
+- Nested arrays, `null`/`undefined`, root и component empty transitions.
+- Keyed add/delete/reorder, instance state и DOM identity.
+- Component replacement и `isNeedUpdate=false`.
+- Lifecycle order, refs и event handler replacement/cleanup.
+- Matching/mismatching hydration и server/client HTML parity.
+- SSR escaping expectations как отдельные pending security tests.
+- Старый boolean comparator fixture исправлен; rejected Promise navigation теперь
+  явно проверяется и не остаётся unhandled.
 
