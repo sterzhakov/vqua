@@ -188,7 +188,7 @@ describe('Public API render pipeline', () => {
 
   })
 
-  xit('transitions component output from empty to non-empty and back', () => {
+  it('transitions component output from empty to non-empty and back between siblings', () => {
 
     class Toggle extends Component {
 
@@ -210,18 +210,26 @@ describe('Public API render pipeline', () => {
     }
 
     const root = document.createElement('div')
-    const liveNodes = render(root, [], [Toggle.v()])
-    const instance = liveNodes[0].childs[0].instance
+    const liveNodes = render(root, [], [
+      html.span({}, 'before'),
+      Toggle.v(),
+      html.span({}, 'after')
+    ])
+    const instance = liveNodes[0].childs[1].instance
+    const before = root.firstChild
+    const after = root.lastChild
 
-    expect(root.childNodes.length).toBe(0)
+    expect(root.textContent).toBe('beforeafter')
 
     instance.setState({ visible: true })
 
-    expect(root.innerHTML).toBe('<div id="content">content</div>')
+    expect(root.childNodes[1].outerHTML).toBe('<div id="content">content</div>')
 
     instance.setState({ visible: false })
 
-    expect(root.childNodes.length).toBe(0)
+    expect(root.childNodes.length).toBe(2)
+    expect(root.firstChild).toBe(before)
+    expect(root.lastChild).toBe(after)
 
   })
 

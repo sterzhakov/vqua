@@ -136,15 +136,22 @@ class Base {
 
     const filteredTemplateNodes = filterDomNodes(newLiveNodes, this)
 
-    const parentNodes = getParentNodes(filteredLiveNodes[0])
+    const parentNodes = getParentNodes(this.node)
 
     const parentOffsets = filterNodesOffsets(parentNodes)
 
     const offset = parentOffsets[parentOffsets.length - 1]
 
-    const boundaryDomNode = findDomNode(parentNodes[0].dom, parentOffsets)
+    const domRootNode = findDomNode(parentNodes[0].dom, parentOffsets.slice(0, -1))
 
-    const domRootNode = boundaryDomNode.parentNode
+    let parent = this.node.parent
+
+    while (parent && parent.type == INSTANCE_TYPE) {
+
+      parent.childDomNodesCount = countDomNodes(parent.childs)
+      parent = parent.parent
+
+    }
 
     const domRootChildNodes =
       Array.from(domRootNode.childNodes)
