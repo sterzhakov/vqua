@@ -14,11 +14,11 @@ const routes = [
 
 describe('Handle action', () => {
 
-  initServer(routes)
+  const serverUrl = initServer(routes)
 
   it('GET /test.txt | 200 | Hello world!', (done) => {
 
-    request('http://localhost:8888/test.txt', (error, response, body) => {
+    request(serverUrl('/test.txt'), (error, response, body) => {
 
       expect(response.statusCode).toBe(200)
       expect(body).toBe('Hello world!\n')
@@ -32,7 +32,7 @@ describe('Handle action', () => {
 
   it('GET ../../../test.txt | 200 | Hello world!', (done) => {
 
-    request('http://localhost:8888/../../../test.txt', (error, response, body) => {
+    request(serverUrl('/../../../test.txt'), (error, response, body) => {
 
       expect(response.statusCode).toBe(200)
       expect(body).toBe('Hello world!\n')
@@ -47,7 +47,7 @@ describe('Handle action', () => {
 
   it('GET /test.txt => /:filename | 200 | Hello world!', (done) => {
 
-    request('http://localhost:8888/test.txt', (error, response, body) => {
+    request(serverUrl('/test.txt'), (error, response, body) => {
 
       expect(body).toBe('Hello world!\n')
       expect(response.headers['content-type']).toBe('text/plain')

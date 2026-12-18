@@ -15,12 +15,12 @@ const routes = [
 
 describe('Handle action', () => {
 
-  initServer(routes)
+  const serverUrl = initServer(routes)
 
   it('GET /redirect | 302', (done) => {
 
     request({
-      url: 'http://localhost:8888/redirect',
+      url: serverUrl('/redirect'),
       followRedirect: false,
     }, (error, response, body) => {
 

@@ -51,11 +51,11 @@ const routes = [
 
 describe('Handle action', () => {
 
-  initServer(routes)
+  const serverUrl = initServer(routes)
 
   it('GET /hello | 200 | Hello world!', (done) => {
 
-    request('http://localhost:8888/hello', (error, response, body) => {
+    request(serverUrl('/hello'), (error, response, body) => {
 
       expect(response.statusCode).toBe(200)
       expect(body).toBe('Hello world!')
@@ -68,7 +68,7 @@ describe('Handle action', () => {
 
   it('GET /hello/async | 200 | Hello world!', (done) => {
 
-    request('http://localhost:8888/hello/async', (error, response, body) => {
+    request(serverUrl('/hello/async'), (error, response, body) => {
 
       expect(response.statusCode).toBe(200)
       expect(body).toBe('Hello world!')
@@ -81,7 +81,7 @@ describe('Handle action', () => {
 
   it('GET /hello/:name | 200 | {"name":"world"}', (done) => {
 
-    request('http://localhost:8888/hello/world', (error, response, body) => {
+    request(serverUrl('/hello/world'), (error, response, body) => {
 
       expect(response.statusCode).toBe(200)
       expect(body).toBe('{"name":"world"}')
@@ -94,7 +94,7 @@ describe('Handle action', () => {
 
   it('GET /next/:id | 200', (done) => {
 
-    request('http://localhost:8888/next/2', (error, response, body) => {
+    request(serverUrl('/next/2'), (error, response, body) => {
 
       expect(response.statusCode).toBe(200)
       expect(body).toBe('after-next')

@@ -21,11 +21,11 @@ const routes = [
 
 describe('Handle send', () => {
 
-  initServer(routes)
+  const serverUrl = initServer(routes)
 
   it('GET /send | 200 | [layout with nodes to string]', (done) => {
 
-    request('http://localhost:8888/send', (error, response, body) => {
+    request(serverUrl('/send'), (error, response, body) => {
 
       expect(response.statusCode).toBe(200)
       expect(body).toBe('<layout><p>Hello <span>world</span>!</p></layout>')
@@ -40,7 +40,7 @@ describe('Handle send', () => {
     'GET /send/new-layout | 200 | [new layout with nodes to string]',
     (done) => {
 
-      request('http://localhost:8888/send/new-layout', (error, response, body) => {
+      request(serverUrl('/send/new-layout'), (error, response, body) => {
 
         expect(response.statusCode).toBe(200)
         expect(body).toBe('<l><p>Hello <span>world</span>!</p></l>')

@@ -10,16 +10,28 @@ module.exports = (routes) => {
     layout: html => `<layout>${html}</layout>`
   })
 
-  beforeAll(() => {
+  beforeAll((done) => {
 
-    server.listen(8888)
+    const onError = error => done.fail(error)
+    server.once('error', onError)
+    server.listen(0, '127.0.0.1', () => {
+      server.removeListener('error', onError)
+      done()
+    })
 
   })
 
-  afterAll(() => {
+  afterAll((done) => {
 
-    server.close()
+    if (!server.listening) return done()
+
+    server.close(error => {
+      if (error) done.fail(error)
+      else done()
+    })
 
   })
+
+  return pathname => `http://127.0.0.1:${server.address().port}${pathname}`
 
 }

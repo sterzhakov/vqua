@@ -32,11 +32,11 @@ const routes = [
 
 describe('Handle error', () => {
 
-  initServer(routes)
+  const serverUrl = initServer(routes)
 
   it('GET /error | 500 | error message', (done) => {
 
-    request('http://localhost:8888/error', (error, response, body) => {
+    request(serverUrl('/error'), (error, response, body) => {
 
       expect(response.statusCode).toBe(500)
       expect(!!body.match('undefinedVariable is not defined')).toBe(true)
@@ -49,7 +49,7 @@ describe('Handle error', () => {
 
   it('GET /error/async | 500 | error message', (done) => {
 
-    request('http://localhost:8888/error/async', (error, response, body) => {
+    request(serverUrl('/error/async'), (error, response, body) => {
 
       expect(response.statusCode).toBe(500)
       expect(!!body.match('undefinedVariable is not defined')).toBe(true)
