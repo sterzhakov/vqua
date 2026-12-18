@@ -30,11 +30,12 @@ module.exports = (parentDomNode, liveNodes, templateNodes, context = {}) => {
       }
     )
 
-  const templateDomNodes = filterDomNodes(newLiveNodes)
+  const isUpdate = liveNodes.length > 0
+  const templateDomNodes = filterDomNodes(newLiveNodes, null, isUpdate)
 
   const liveDomNodes = liveNodes.length == 0
     ? dom2vqua(parentDomNode.childNodes)
-    : filterDomNodes(liveNodes)
+    : filterDomNodes(liveNodes, null, true)
 
   const patchNodes =
     createPatchTree({

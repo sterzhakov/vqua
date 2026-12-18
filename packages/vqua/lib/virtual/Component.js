@@ -133,9 +133,9 @@ class Base {
 
     this.node.childDomNodesCount = countDomNodes(newLiveNodes)
 
-    const filteredLiveNodes = filterDomNodes(liveNodes, this)
+    const filteredLiveNodes = filterDomNodes(liveNodes, this, true)
 
-    const filteredTemplateNodes = filterDomNodes(newLiveNodes, this)
+    const filteredTemplateNodes = filterDomNodes(newLiveNodes, this, true)
 
     const parentNodes = getParentNodes(this.node)
 

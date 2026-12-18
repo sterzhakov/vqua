@@ -82,6 +82,7 @@ describe('Public API reconciliation', () => {
     const liveNodes = render(root, [], [rows(['a', 'b', 'c'])])
     const rowNodes = liveNodes[0].childs[0].childs
     const rowB = rowNodes[1].instance
+    const rowBDomNode = root.firstChild.childNodes[1]
     rowB.setState({ value: 7 })
 
     const reorderedLiveNodes = render(
@@ -94,6 +95,11 @@ describe('Public API reconciliation', () => {
 
     expect(root.firstChild.textContent).toBe('c:0a:0b:7')
     expect(reorderedRows[2].instance).toBe(rowB)
+
+    rowB.setState({ value: 8 })
+
+    expect(root.firstChild.textContent).toBe('c:0a:0b:8')
+    expect(root.firstChild.childNodes[2]).toBe(rowBDomNode)
 
   })
 
@@ -185,13 +191,13 @@ describe('Public API reconciliation', () => {
 
   })
 
-  xit('preserves the dom node of a keyed component during reorder', () => {
+  it('preserves multiple dom roots of a keyed component during reorder', () => {
 
     class Row extends Component {
 
       render() {
 
-        return html.li({}, this.props.id)
+        return [html.li({}, this.props.id), html.li({}, this.props.id.toUpperCase())]
 
       }
 
@@ -203,11 +209,13 @@ describe('Public API reconciliation', () => {
 
     const root = document.createElement('div')
     const liveNodes = render(root, [], [rows(['a', 'b', 'c'])])
-    const rowBDomNode = root.firstChild.childNodes[1]
+    const rowBDomNodes = Array.from(root.firstChild.childNodes).slice(2, 4)
 
     render(root, liveNodes, [rows(['c', 'a', 'b'])])
 
-    expect(root.firstChild.childNodes[2]).toBe(rowBDomNode)
+    expect(root.firstChild.textContent).toBe('cCaAbB')
+    expect(root.firstChild.childNodes[4]).toBe(rowBDomNodes[0])
+    expect(root.firstChild.childNodes[5]).toBe(rowBDomNodes[1])
 
   })
 
