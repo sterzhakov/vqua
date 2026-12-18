@@ -1,8 +1,7 @@
-const { include } = require('berries')
-const singleTags = require('./singleTags')
+const escapeHtml = require('./escapeHtml')
 
 module.exports = (node) => {
 
-  return node.text
+  return escapeHtml(node.text)
 
 }

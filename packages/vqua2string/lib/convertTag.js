@@ -1,6 +1,7 @@
 const { include } = require('berries')
 const singleTags = require('./singleTags')
 const events = require('vqua/lib/dom/events')
+const escapeHtml = require('./escapeHtml')
 
 module.exports = (node, childs) => {
 
@@ -10,7 +11,7 @@ module.exports = (node, childs) => {
 
     return (key in events)
       ? string
-      : string + ' ' + `${key}="${node.props[key]}"`
+      : string + ' ' + `${key}="${escapeHtml(node.props[key], true)}"`
 
   }, '')
 
