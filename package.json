@@ -4,6 +4,7 @@
   "scripts": {
     "test": "node scripts/run-tests.js",
     "typecheck": "tsc -p tsconfig.json",
+    "benchmark": "node scripts/benchmark.js",
     "test:legacy-promises": "node --unhandled-rejections=warn scripts/run-tests.js",
     "demo:todo": "node scripts/run-demo.js todo",
     "demo:boilerplate": "node scripts/run-demo.js boilerplate",

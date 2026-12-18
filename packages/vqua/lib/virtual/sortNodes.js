@@ -11,7 +11,9 @@ const getLivePairForTemplate = (liveNode, templateNode, keyedLiveNodes) => {
 
   if (isKeyedNode(templateNode)) {
 
-    return keyedLiveNodes[templateNode.key] || null
+    return Object.prototype.hasOwnProperty.call(keyedLiveNodes, templateNode.key)
+      ? keyedLiveNodes[templateNode.key]
+      : null
 
   } else
 
@@ -34,11 +36,13 @@ const getLivePairForTemplate = (liveNode, templateNode, keyedLiveNodes) => {
 
 
 const wrapNodesWithTheirKeys = (nodes) => {
-  return nodes.reduce((keyedNodes, node) => {
-    return isKeyedNode(node)
-      ? Object.assign({}, keyedNodes, { [node.key]: node })
-      : keyedNodes
-  }, {})
+  const entries = []
+
+  for (const node of nodes) {
+    if (isKeyedNode(node)) entries.push([node.key, node])
+  }
+
+  return Object.fromEntries(entries)
 }
 
 
@@ -61,11 +65,8 @@ const sortUsedLiveNodes = ({ liveNodes, templateNodes, keyedLiveNodes }) => {
 
 const sortUnusedLiveNodes = ({ liveNodes, usedLiveIds }) => {
 
-  return liveNodes.filter((liveNode, index) => {
-
-    return !B.include(usedLiveIds, liveNode.id)
-
-  })
+  const usedIds = new Set(usedLiveIds)
+  return liveNodes.filter(liveNode => !usedIds.has(liveNode.id))
 
 }
 
@@ -87,11 +88,11 @@ const sortLiveNodes = (liveNodes = [], { templateNodes = [] }) => {
       keyedLiveNodes
     })
 
-  const usedLiveIds = usedLiveNodes.reduce((ids, usedLiveNode, index) => {
-    return Number.isInteger(usedLiveNode && usedLiveNode.id)
-      ? [ ...ids, usedLiveNode.id ]
-      : ids
-  }, [])
+  const usedLiveIds = []
+
+  for (const node of usedLiveNodes) {
+    if (node) usedLiveIds.push(node.id)
+  }
 
   const unusedLiveNodes =
     sortUnusedLiveNodes({

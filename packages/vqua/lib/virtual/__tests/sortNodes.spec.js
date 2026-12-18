@@ -146,6 +146,28 @@ describe('Sort nodes:', () => {
 
   describe('find live pair for template', () => {
 
+    it('matches numeric keys from DOM attributes and keeps symbol keys distinct', () => {
+
+      const numeric = { key: 0 }
+      const firstSymbol = { key: Symbol('row') }
+      const secondSymbol = { key: Symbol('row') }
+
+      expect(sortLiveNodes([numeric, firstSymbol, secondSymbol], {
+        templateNodes: [secondSymbol, { key: '0' }, firstSymbol]
+      })).toEqual([secondSymbol, numeric, firstSymbol])
+
+    })
+
+    it('does not match an inherited property as a key', () => {
+
+      const liveNodes = [{ key: 'existing' }]
+
+      expect(sortLiveNodes(liveNodes, {
+        templateNodes: [{ key: 'toString' }]
+      })).toEqual([null, liveNodes[0]])
+
+    })
+
     it('when ', () => {
 
       const liveNode = { tag: 'p' }
