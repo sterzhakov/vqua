@@ -6,6 +6,12 @@ class WelcomeController {
 
   }
 
+  about(request, response) {
+
+    response.send(200, 'WelcomeContainer', { props: { title: 'About the demo' } })
+
+  }
+
 }
 
 module.exports = WelcomeController

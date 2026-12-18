@@ -3,13 +3,17 @@
   "private": true,
   "scripts": {
     "test": "node scripts/run-tests.js",
-    "test:legacy-promises": "node --unhandled-rejections=warn scripts/run-tests.js"
+    "test:legacy-promises": "node --unhandled-rejections=warn scripts/run-tests.js",
+    "demo:todo": "node scripts/run-demo.js todo",
+    "demo:boilerplate": "node scripts/run-demo.js boilerplate",
+    "test:demos": "node scripts/run-demo.js test"
   },
   "engines": {
     "node": ">=24 <25"
   },
   "devDependencies": {
     "berries": "1.0.2",
+    "esbuild": "0.25.9",
     "html2json": "1.0.2",
     "jasmine": "2.8.0",
     "jsdom": "11.12.0",

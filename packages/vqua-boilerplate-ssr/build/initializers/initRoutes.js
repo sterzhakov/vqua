@@ -1,11 +1,8 @@
 const routes = require('../config/routes')
-const Controller = require('../models/Controller')
+const WelcomeController = require('../controllers/WelcomeController')
 const { initRoutes } = require('vqua-router')
 
-module.exports = async function() {
-
-  const controllers = await Controller.all()
-
-  return initRoutes({ routes, controllers })
-
-}
+module.exports = () => initRoutes({
+  routes,
+  controllers: { WelcomeController: new WelcomeController() },
+})

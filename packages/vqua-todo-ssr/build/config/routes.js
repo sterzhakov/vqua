@@ -1,9 +1,10 @@
-const { route } = require('vqua-router')
-const { Component, html } = require('vqua')
+const { route, initRoutes } = require('vqua-router')
 const TasksController = require('../controllers/TasksController')
+const WelcomeController = require('../controllers/WelcomeController')
 
-const routes = [
-  route('/', TasksController.index),
-]
-
-module.exports = routes
+module.exports = initRoutes({
+  routes: [
+    route('/', TasksController.index),
+    route('/welcome', WelcomeController.index),
+  ],
+})

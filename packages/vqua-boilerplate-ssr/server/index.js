@@ -1,25 +1,11 @@
+const path = require('node:path')
 const createServer = require('vqua-server')
 const layout = require('./layout')
-const initRoutes = require('../build/initializers/initRoutes')
+const routes = require('../build/initializers/initRoutes')()
 
-initRoutes().then(routes => {
-
-  const app =
-    createServer({
-      routes,
-      layout,
-      publicPath: './dist',
-      componentPath: './build/containers',
-    })
-
-  app.listen(8000)
-
-
+module.exports = publicDir => createServer({
+  routes,
+  layout,
+  publicPath: path.relative(process.cwd(), publicDir),
+  componentPath: path.relative(process.cwd(), path.join(__dirname, '../build/containers')),
 })
-
-
-process.on('unhandledRejection', error => {
-
-  console.log('unhandledRejection', error)
-
-});

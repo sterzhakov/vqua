@@ -8,7 +8,7 @@ class WelcomeContainer extends Component {
 
     return [
       h1({},
-        'Welcome!'
+        this.props.title || 'Welcome!'
       ),
       p({},
         'Test page.'

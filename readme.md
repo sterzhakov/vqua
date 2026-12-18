@@ -19,3 +19,19 @@ It is a [monorepo](https://github.com/lerna/lerna) that includes packages:
 - [html2vqua](https://github.com/sterjakovigor/vqua/tree/master/packages/html2vqua) - transfrom html string to vqua nodes
 - [vqua2string](https://github.com/sterjakovigor/vqua/tree/master/packages/vqua2string) - tranform vqua nodes to string
 - [vqua-interpolate](https://github.com/sterjakovigor/vqua/tree/master/packages/vqua-interpolate) - transform variables in text nodes
+
+## Run the SSR demos
+
+From the repository root with Node.js 24:
+
+```sh
+npm ci --ignore-scripts
+npm run demo:todo
+npm run demo:boilerplate
+```
+
+Run each demo in its own terminal. Open [Todo](http://127.0.0.1:8081/)
+or [boilerplate](http://127.0.0.1:8000/). Each command bundles the local
+Vqua sources and serves the demo on loopback.
+
+Run `npm run test:demos` to check SSR, hydration, and navigation over HTTP.
