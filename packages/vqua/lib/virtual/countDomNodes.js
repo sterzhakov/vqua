@@ -1,7 +1,7 @@
-const {
-  TEXT_TYPE, TAG_TYPE, CLASS_TYPE, INSTANCE_TYPE
-} = require('../constants/nodeTypes')
+// @ts-check
+const { TEXT_TYPE, TAG_TYPE, INSTANCE_TYPE } = require('../constants/nodeTypes')
 
+/** @param {readonly import('../types/nodes.js').DomCountInput[]} nodes */
 module.exports = (nodes) => {
 
   return nodes.reduce((counter, node) => {

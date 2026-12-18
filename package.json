@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test": "node scripts/run-tests.js",
+    "typecheck": "tsc -p tsconfig.json",
     "test:legacy-promises": "node --unhandled-rejections=warn scripts/run-tests.js",
     "demo:todo": "node scripts/run-demo.js todo",
     "demo:boilerplate": "node scripts/run-demo.js boilerplate",
@@ -20,6 +21,7 @@
     "jsdom-global": "3.0.2",
     "lerna": "2.5.1",
     "mime-types": "2.1.16",
-    "request": "2.81.0"
+    "request": "2.81.0",
+    "typescript": "5.9.3"
   }
 }

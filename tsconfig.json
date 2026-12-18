@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "Node16",
+    "lib": ["ES2022", "DOM"],
+    "allowJs": true,
+    "strict": true,
+    "noEmit": true,
+    "types": []
+  },
+  "files": [
+    "packages/vqua/lib/types/nodes.ts",
+    "packages/vqua/lib/types/nodes.type-test.ts",
+    "packages/vqua/lib/virtual/countDomNodes.js"
+  ]
+}
