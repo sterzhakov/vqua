@@ -12,6 +12,7 @@ const updateDomTree = require('../dom/updateTree')
 const eachNodes = require('./eachNodes')
 const { INSTANCE_TYPE, CLASS_TYPE } = require('../constants/nodeTypes')
 const hookNode = require('./hookNode')
+const { flushLayoutEffects } = require('./layoutEffects')
 const { AFTER_DOM_CREATE } = require('../constants/hookTypes')
 const mapNodes = require('./mapNodes')
 const createNodesWithRefs = require('./createNodesWithRefs')
@@ -177,6 +178,8 @@ class Base {
       }
 
     })
+
+    flushLayoutEffects()
 
 
   }

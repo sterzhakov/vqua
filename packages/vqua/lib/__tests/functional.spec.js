@@ -1,4 +1,4 @@
-const { functional, html, render, useState, useEffect, useRef } = require('../../index')
+const { functional, html, render, useState, useEffect, useRef, useLayoutEffect } = require('../../index')
 const createLiveTree = require('../virtual/createTree')
 const filterDomNodes = require('../virtual/filterDomNodes')
 const vqua2string = require('vqua2string')
@@ -6,7 +6,7 @@ const vqua2string = require('vqua2string')
 describe('Functional components', () => {
   it('exports the functional public API without the internal Component class', () => {
     expect(Object.keys(require('../../index')).sort()).toEqual([
-      'functional', 'html', 'render', 'useEffect', 'useRef', 'useState',
+      'functional', 'html', 'render', 'useEffect', 'useLayoutEffect', 'useRef', 'useState',
     ])
   })
 
@@ -57,6 +57,59 @@ describe('Functional components', () => {
 
     render(root, updated, [html.div({})])
     expect(second.current).toBe(null)
+  })
+
+  it('runs layout effects synchronously on hydrated DOM and reconciles their updates', (done) => {
+    const calls = []
+    function Measured({ label }) {
+      const ref = useRef(null)
+      const [measured, setMeasured] = useState(false)
+      useLayoutEffect(() => {
+        calls.push('layout:' + ref.current.textContent)
+        setMeasured(true)
+        return () => calls.push('cleanup:' + label)
+      }, [label])
+      useEffect(() => { calls.push('effect:' + measured) }, [measured])
+      return html.p({ ref }, label + (measured ? ' ready' : ''))
+    }
+
+    const root = document.createElement('main')
+    const template = label => [html.h(Measured, { label })]
+    root.innerHTML = vqua2string(filterDomNodes(createLiveTree([], template('a'))))
+    const heading = root.firstChild
+    expect(calls).toEqual([])
+
+    const live = render(root, [], template('a'))
+    expect(root.firstChild).toBe(heading)
+    expect(heading.textContent).toBe('a ready')
+    expect(calls).toEqual(['layout:a'])
+
+    const updated = render(root, live, template('b'))
+    expect(calls).toEqual(['layout:a', 'cleanup:a', 'layout:b ready'])
+
+    Promise.resolve().then(() => {
+      expect(calls).toEqual(['layout:a', 'cleanup:a', 'layout:b ready', 'effect:true'])
+      render(root, updated, [])
+      expect(calls[calls.length - 1]).toBe('cleanup:b')
+    }).then(done, done.fail)
+  })
+
+  it('keeps cleanup when a layout effect updates one of its own dependencies', () => {
+    const calls = []
+    function View() {
+      const [value, setValue] = useState(0)
+      useLayoutEffect(() => {
+        calls.push('setup:' + value)
+        if (value === 0) setValue(1)
+        return () => calls.push('cleanup:' + value)
+      }, [value])
+      return html.p({}, value)
+    }
+    const root = document.createElement('main')
+    const live = render(root, [], [html.h(View)])
+    expect(root.textContent).toBe('1')
+    render(root, live, [])
+    expect(calls).toEqual(['setup:0', 'cleanup:0', 'setup:1', 'cleanup:1'])
   })
 
   it('passes props and children to an unwrapped component function', () => {

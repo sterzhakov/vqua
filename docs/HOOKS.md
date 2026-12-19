@@ -69,3 +69,11 @@ function Search() {
   ])
 }
 ```
+
+## Layout effects
+
+`useLayoutEffect(setup, dependencies)` follows the dependency and cleanup rules
+of `useEffect`. It runs synchronously after DOM changes and ref assignment.
+Use it to measure or adjust layout before the browser paints. Updates made by
+a layout effect are applied before Vqua returns from the commit. Layout effects
+are skipped during SSR and first run on the client after hydration.

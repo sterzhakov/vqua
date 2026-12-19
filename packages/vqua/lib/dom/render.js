@@ -4,6 +4,7 @@ const createLiveTree = require('../virtual/createTree')
 const filterDomNodes = require('../virtual/filterDomNodes')
 const eachNodes = require('../virtual/eachNodes')
 const hookNode = require('../virtual/hookNode')
+const { flushLayoutEffects } = require('../virtual/layoutEffects')
 const { AFTER_DOM_CREATE } = require('../constants/hookTypes')
 const createPatchTree = require('../patch/createTree')
 const updateDomTree = require('../dom/updateTree')
@@ -56,6 +57,8 @@ module.exports = (parentDomNode, liveNodes, templateNodes, context = {}) => {
     }
 
   })
+
+  flushLayoutEffects()
 
   return newLiveNodes
 

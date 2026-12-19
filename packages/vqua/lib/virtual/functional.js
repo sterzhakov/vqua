@@ -1,4 +1,5 @@
 const Component = require('./Component')
+const { queueLayoutEffects } = require('./layoutEffects')
 
 let currentFrame = null
 
@@ -46,8 +47,16 @@ function useRef(initialValue) {
 }
 
 function useEffect(setup, dependencies) {
-  const slot = useSlot('effect', () => ({ ran: false, dependencies: undefined, cleanup: undefined }))
-  currentFrame.effects.push({
+  registerEffect('effect', setup, dependencies)
+}
+
+function useLayoutEffect(setup, dependencies) {
+  registerEffect('layoutEffect', setup, dependencies)
+}
+
+function registerEffect(kind, setup, dependencies) {
+  const slot = useSlot(kind, () => ({ ran: false, dependencies: undefined, cleanup: undefined }))
+  currentFrame.effects[kind].push({
     slot,
     setup,
     dependencies: dependencies === undefined ? undefined : [...dependencies],
@@ -71,7 +80,10 @@ function functional(view) {
   return class FunctionalComponent extends Component {
     render() {
       const previousFrame = currentFrame
-      const frame = { instance: this, index: 0, slots: this.slots || [], effects: [] }
+      const frame = {
+        instance: this, index: 0, slots: this.slots || [],
+        effects: { effect: [], layoutEffect: [] },
+      }
       currentFrame = frame
 
       try {
@@ -90,41 +102,49 @@ function functional(view) {
 
     beforeUnmount() {
       this.disposed = true
-      this.committedEffects = []
+      this.committedEffects = null
 
       for (const slot of this.slots) {
-        if (slot.kind === 'effect') cleanupEffect(slot)
+        if (slot.kind === 'effect' || slot.kind === 'layoutEffect') cleanupEffect(slot)
       }
     }
 
     scheduleEffects() {
       this.committedEffects = this.renderedEffects
-      if (this.flushScheduled || this.committedEffects.length === 0) return
+      if (this.committedEffects.layoutEffect.length > 0) {
+        queueLayoutEffects(this, () => this.flushEffects('layoutEffect'))
+      }
+      if (this.flushScheduled || this.committedEffects.effect.length === 0) return
       this.flushScheduled = true
 
       queueMicrotask(() => {
         this.flushScheduled = false
-        const effects = this.committedEffects
-
-        for (const { slot, setup, dependencies } of effects) {
-          if (this.disposed || this.committedEffects !== effects) break
-          if (slot.ran && !changed(slot.dependencies, dependencies)) continue
-
-          cleanupEffect(slot)
-          if (this.disposed || this.committedEffects !== effects) break
-
-          slot.ran = true
-          slot.dependencies = dependencies
-          const cleanup = setup()
-
-          if (typeof cleanup === 'function') {
-            if (this.disposed) cleanup()
-            else slot.cleanup = cleanup
-          }
-        }
+        this.flushEffects('effect')
       })
+    }
+
+    flushEffects(kind) {
+      const effects = this.committedEffects
+      if (!effects) return
+
+      for (const { slot, setup, dependencies } of effects[kind]) {
+        if (this.disposed || this.committedEffects !== effects) break
+        if (slot.ran && !changed(slot.dependencies, dependencies)) continue
+
+        cleanupEffect(slot)
+        if (this.disposed || this.committedEffects !== effects) break
+
+        slot.ran = true
+        slot.dependencies = dependencies
+        const cleanup = setup()
+
+        if (typeof cleanup === 'function') {
+          if (this.disposed) cleanup()
+          else slot.cleanup = cleanup
+        }
+      }
     }
   }
 }
 
-module.exports = { functional, useState, useEffect, useRef }
+module.exports = { functional, useState, useEffect, useRef, useLayoutEffect }
