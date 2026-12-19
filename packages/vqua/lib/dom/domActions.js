@@ -3,6 +3,8 @@ const sortProps = require('./sortProps')
 const events = require('./events')
 const diffProps = require('./diffProps')
 
+const listenersByNode = new WeakMap()
+
 const updateProps = (domNode, liveProps, templateProps, isPropsEqual) => {
 
   const sortedLiveProps = sortProps(liveProps)
@@ -89,14 +91,38 @@ const removeElementProp = (domNode, prop) => {
 
 const addEventProp = (domNode, prop) => {
 
-  domNode.addEventListener(events[prop.key], prop.value)
+  const event = events[prop.key]
+  domNode.addEventListener(event, prop.value)
+
+  let listeners = listenersByNode.get(domNode)
+  if (!listeners) {
+    listeners = new Map()
+    listenersByNode.set(domNode, listeners)
+  }
+  listeners.set(event, prop.value)
 
 }
 
 const removeEventProp = (domNode, prop) => {
 
-  domNode.removeEventListener(events[prop.key], prop.value)
+  const event = events[prop.key]
+  domNode.removeEventListener(event, prop.value)
 
+  const listeners = listenersByNode.get(domNode)
+  if (listeners && listeners.get(event) === prop.value) listeners.delete(event)
+
+}
+
+const removeSubtreeListeners = (domNode) => {
+  const listeners = listenersByNode.get(domNode)
+  if (listeners) {
+    for (const [event, listener] of listeners) {
+      domNode.removeEventListener(event, listener)
+    }
+    listenersByNode.delete(domNode)
+  }
+
+  for (const child of domNode.children || []) removeSubtreeListeners(child)
 }
 
 const createElement = (templateNode) => {
@@ -148,6 +174,7 @@ module.exports = {
   removeElementProp,
   addEventProp,
   removeEventProp,
+  removeSubtreeListeners,
   createElement,
   insertAt
 }

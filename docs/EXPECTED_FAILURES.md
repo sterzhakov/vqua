@@ -41,14 +41,12 @@ DOM-элемента и значение его `data-vqua-key`.
 
 ## EF-004: event listener остаётся на удалённом DOM-узле
 
-Открыто. Тест остаётся `xit`, пока не согласован контракт очистки.
+Исправлено. При удалении и замене DOM-поддерева Vqua снимает установленные ею обработчики. Тест снова включён в обычный запуск.
 
-- Тест: `Public API lifecycle and resources removes event handlers from a detached node during unmount`.
+- Тест: `Public API lifecycle and resources removes Vqua handlers throughout deleted and replaced DOM subtrees`.
 - Файл: `packages/vqua/lib/__tests/lifecycle.spec.js`.
-- Подтверждено: ref очищается, но сохранённая внешняя ссылка на удалённый DOM-узел
-  всё ещё вызывает старый handler.
-- Риск: средний; возможны удержание замыканий и нежелательные вызовы через внешние
-  ссылки.
+- До исправления сохранённая ссылка на удалённый DOM-узел позволяла вызвать старый обработчик.
+- Проверка охватывает вложенные узлы и обработчики, установленные приложением через DOM API.
 
 ## EF-005. Экранирование текста при SSR
 

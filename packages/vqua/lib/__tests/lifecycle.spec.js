@@ -149,40 +149,38 @@ describe('Public API lifecycle and resources', () => {
 
   })
 
-  xit('removes event handlers from a detached node during unmount', () => {
+  it('removes Vqua handlers throughout deleted and replaced DOM subtrees', () => {
 
-    let handlerCalls = 0
+    let vquaClicks = 0
+    let externalClicks = 0
+    const onClick = () => { vquaClicks += 1 }
 
-    class Toggle extends Component {
-
-      constructor(props, context) {
-
-        super(props, context)
-        this.state = { visible: true }
-
-      }
-
-      render() {
-
-        return this.state.visible
-          ? html.button({
-              onClick: () => { handlerCalls += 1 }
-            }, 'Click')
-          : null
-
-      }
-
+    function Toggle({ tag }) {
+      return tag ? html.h(tag, { onClick }, [html.button({ onClick }, 'Click')]) : null
     }
 
     const root = document.createElement('div')
-    const liveNodes = render(root, [], [Toggle.v()])
-    const instance = liveNodes[0].childs[0].instance
-    const button = root.firstChild
+    let liveNodes = render(root, [], [html.h(Toggle, { tag: 'section' })])
+    const deleted = root.firstChild
+    const button = deleted.firstChild
 
-    instance.setState({ visible: false })
+    button.addEventListener('click', () => { externalClicks += 1 })
     button.click()
+    expect(vquaClicks).toBe(2)
 
-    expect(handlerCalls).toBe(0)
+    liveNodes = render(root, liveNodes, [html.h(Toggle, { tag: null })])
+    button.click()
+    expect(vquaClicks).toBe(2)
+    expect(externalClicks).toBe(2)
+
+    liveNodes = render(root, liveNodes, [html.h(Toggle, { tag: 'section' })])
+    const replaced = root.firstChild
+    render(root, liveNodes, [html.h(Toggle, { tag: 'article' })])
+    replaced.firstChild.click()
+    expect(vquaClicks).toBe(2)
+
+    root.firstChild.firstChild.click()
+    expect(vquaClicks).toBe(4)
 
   })
 

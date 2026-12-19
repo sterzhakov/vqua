@@ -1,5 +1,5 @@
 const { addRef, removeRef } = require('../../virtual/refs')
-const { createElement, insertAt, updateProps } = require('../domActions')
+const { createElement, insertAt, updateProps, removeSubtreeListeners } = require('../domActions')
 const sortProps = require('../sortProps')
 const isPropsEqual = require('../isPropsEqual')
 const {
@@ -71,7 +71,7 @@ module.exports = ({
 
       case DELETE_NODE: {
 
-        parentDomNode.removeChild(liveNode.dom)
+        removeSubtreeListeners(parentDomNode.removeChild(liveNode.dom))
 
         if (liveNode.ref) {
 
@@ -100,7 +100,7 @@ module.exports = ({
 
         }
 
-        parentDomNode.replaceChild(newDom, liveNode.dom)
+        removeSubtreeListeners(parentDomNode.replaceChild(newDom, liveNode.dom))
 
         return [ ...domNodes, newDom ]
 
