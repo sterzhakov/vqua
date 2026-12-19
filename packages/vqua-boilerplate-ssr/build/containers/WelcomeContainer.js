@@ -1,22 +1,6 @@
-const { Component, html } = require('vqua')
+const { functional, html } = require('vqua')
 
-class WelcomeContainer extends Component {
-
-  render() {
-
-    const { h1, p } = html
-
-    return [
-      h1({},
-        this.props.title || 'Welcome!'
-      ),
-      p({},
-        'Test page.'
-      )
-    ]
-
-  }
-
-}
-
-module.exports = WelcomeContainer
+module.exports = functional(({ title = 'Welcome!' }) => [
+  html.h1({}, title),
+  html.p({}, 'Test page.'),
+])

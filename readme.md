@@ -2,7 +2,7 @@
 
 ![Vqua logo](logo.jpg)
 
-Vqua is a JavaScript UI framework built around class components and a virtual
+Vqua is a JavaScript UI framework with functional components, hooks and a virtual
 DOM. It uses ordinary JavaScript calls to describe the UI and supports
 server-side rendering, hydration and client-side routing.
 
@@ -27,20 +27,14 @@ Both commands bundle the local Vqua source and serve it on loopback.
 ## A component
 
 ```js
-const { Component, html, render } = require('vqua')
+const { functional, html, render, useState } = require('vqua')
 
-class Counter extends Component {
-  constructor(props, context) {
-    super(props, context)
-    this.state = { count: 0 }
-  }
-
-  render() {
-    return html.button({
-      onClick: () => this.setState({ count: this.state.count + 1 })
-    }, `Count: ${this.state.count}`)
-  }
-}
+const Counter = functional(function Counter() {
+  const [count, setCount] = useState(0)
+  return html.button({
+    onClick: () => setCount(previous => previous + 1)
+  }, `Count: ${count}`)
+})
 
 render(document.getElementById('app'), [], [Counter.v()])
 ```
@@ -49,6 +43,10 @@ Run the [counter example](examples/counter.js) from the repository root on macOS
 or Linux with `env NODE_PATH=./packages node examples/counter.js`. It mounts the
 component in jsdom, clicks the button and verifies that the same DOM node now
 displays `Count: 1`.
+
+The [effect example](examples/effect.js) shows how a subscription is installed
+and cleaned up. Run it with `env NODE_PATH=./packages node examples/effect.js`.
+See the [hook and migration guide](docs/HOOKS.md) for the `2.0.0-beta.1` contract.
 
 For larger examples, see the [Todo component](packages/vqua-todo-ssr/build/components/Todo.js)
 and the [boilerplate routes](packages/vqua-boilerplate-ssr/build/config/routes.js).
@@ -86,7 +84,8 @@ went from 74.9 ms to 1.9 ms. A full reversal of 1,000 DOM nodes in jsdom went fr
 
 ## Scope and limitations
 
-- Updates are synchronous. The explicit batching prototype lives in
+- State updates are synchronous. Effects run in a microtask after the client
+  render. The explicit batching prototype lives in
   `experiments/`.
 - The server builds an entire HTML response in memory. The serializer escapes
   ordinary HTML text and quoted attributes. URL, CSS, script and dynamic-name

@@ -1,18 +1,12 @@
 const assert = require('node:assert/strict')
-const { Component, html, render } = require('vqua')
+const { functional, html, render, useState } = require('vqua')
 
-class Counter extends Component {
-  constructor(props, context) {
-    super(props, context)
-    this.state = { count: 0 }
-  }
-
-  render() {
-    return html.button({
-      onClick: () => this.setState({ count: this.state.count + 1 })
-    }, `Count: ${this.state.count}`)
-  }
-}
+const Counter = functional(function Counter() {
+  const [count, setCount] = useState(0)
+  return html.button({
+    onClick: () => setCount(previous => previous + 1)
+  }, `Count: ${count}`)
+})
 
 const cleanup = require('jsdom-global')('<!doctype html><main id="app"></main>')
 

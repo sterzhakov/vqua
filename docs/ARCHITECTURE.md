@@ -18,7 +18,10 @@ Vqua разделяет описание интерфейса, дерево жи
 
 ## Публичное ядро
 
-`packages/vqua/index.js` экспортирует `Component`, `html` и `render`.
+`packages/vqua/index.js` экспортирует `Component`, `html`, `render`,
+`functional`, `useState` и `useEffect`. Адаптер функций использует те же
+Live-экземпляры, а очередь эффектов наполняется после клиентского обновления
+DOM. [Контракт хуков](HOOKS.md)
 
 `Component.v()` создаёт template-описание классового компонента. Экземпляр хранит
 `props`, `state`, `context`, `refs` и ссылку на live node. `setState()` синхронно

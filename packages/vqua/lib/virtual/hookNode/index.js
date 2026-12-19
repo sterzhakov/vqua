@@ -2,7 +2,7 @@ const { removeRef } = require('../refs')
 const eachNodes = require('../eachNodes')
 const isNodeForUnmount = require('../isNodeForUnmount')
 
-const { INSTANCE_TYPE } = require('../../constants/nodeTypes')
+const { INSTANCE_TYPE, TAG_TYPE } = require('../../constants/nodeTypes')
 
 const {
   callBeforeMount, callBeforeUnmount, callBeforeUpdate,
@@ -23,14 +23,16 @@ module.exports = (action, liveNode, templateNode, context) => {
 
       if (
         liveNode &&
-        liveNode.instance &&
-        !liveNode.instance.unmounted &&
+        (
+          liveNode.type == TAG_TYPE ||
+          liveNode.instance && !liveNode.instance.unmounted
+        ) &&
         isNodeForUnmount(liveNode, templateNode)  
       ) {
 
         eachNodes(liveNode, (_liveNode) => {
 
-          if (_liveNode.type == INSTANCE_TYPE) {
+          if (_liveNode.type == INSTANCE_TYPE && !_liveNode.instance.unmounted) {
 
             callBeforeUnmount(_liveNode.instance)
 

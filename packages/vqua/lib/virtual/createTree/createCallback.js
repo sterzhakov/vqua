@@ -118,7 +118,7 @@ module.exports = ({
         newLiveNode,
         isNeedChilds: true,
         newContext,
-        liveChilds: liveNode ? liveNode.childs : [],
+        liveChilds: [],
         templateChilds: newLiveNode ? newLiveNode.childs : [],
         newLiveParentInstanceNode: newLiveNode,
       }
@@ -194,7 +194,8 @@ module.exports = ({
         newLiveNode,
         newContext: context,
         isNeedChilds: true,
-        liveChilds: liveNode ? liveNode.childs : [],
+        liveChilds: liveNode && liveNode.type == newLiveNode.type &&
+          liveNode.tag == newLiveNode.tag ? liveNode.childs : [],
         templateChilds: newTemplateNode ? newTemplateNode.childs : [],
         newLiveParentInstanceNode: liveParentInstanceNode,
       }
