@@ -46,7 +46,7 @@ displays `Count: 1`.
 
 The [effect example](examples/effect.js) shows how a subscription is installed
 and cleaned up. Run it with `env NODE_PATH=./packages node examples/effect.js`.
-See the [hook and migration guide](docs/HOOKS.md) for the `2.0.0-rc.1` contract.
+See the [hook and migration guide](docs/HOOKS.md) for the API and examples for `2.0.0-rc.2`.
 
 For larger examples, see the [Todo component](packages/vqua-todo-ssr/build/components/Todo.js)
 and the [boilerplate routes](packages/vqua-boilerplate-ssr/build/config/routes.js).
