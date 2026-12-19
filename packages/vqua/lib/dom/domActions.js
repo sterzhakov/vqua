@@ -2,6 +2,7 @@ const { TEXT_TYPE, TAG_TYPE } = require('../constants/nodeTypes')
 const sortProps = require('./sortProps')
 const events = require('./events')
 const diffProps = require('./diffProps')
+const { removeDomRef } = require('../virtual/refs')
 
 const listenersByNode = new WeakMap()
 
@@ -113,7 +114,8 @@ const removeEventProp = (domNode, prop) => {
 
 }
 
-const removeSubtreeListeners = (domNode) => {
+const disposeDomSubtree = (domNode) => {
+  removeDomRef(domNode)
   const listeners = listenersByNode.get(domNode)
   if (listeners) {
     for (const [event, listener] of listeners) {
@@ -122,7 +124,7 @@ const removeSubtreeListeners = (domNode) => {
     listenersByNode.delete(domNode)
   }
 
-  for (const child of domNode.children || []) removeSubtreeListeners(child)
+  for (const child of domNode.children || []) disposeDomSubtree(child)
 }
 
 const createElement = (templateNode) => {
@@ -174,7 +176,7 @@ module.exports = {
   removeElementProp,
   addEventProp,
   removeEventProp,
-  removeSubtreeListeners,
+  disposeDomSubtree,
   createElement,
   insertAt
 }

@@ -41,6 +41,10 @@ function useState(initial) {
   return [slot.read(), slot.set]
 }
 
+function useRef(initialValue) {
+  return useSlot('ref', () => ({ ref: { current: initialValue } })).ref
+}
+
 function useEffect(setup, dependencies) {
   const slot = useSlot('effect', () => ({ ran: false, dependencies: undefined, cleanup: undefined }))
   currentFrame.effects.push({
@@ -123,4 +127,4 @@ function functional(view) {
   }
 }
 
-module.exports = { functional, useState, useEffect }
+module.exports = { functional, useState, useEffect, useRef }

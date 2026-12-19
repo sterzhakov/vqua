@@ -1,4 +1,4 @@
-const { functional, html, render, useState, useEffect } = require('../../index')
+const { functional, html, render, useState, useEffect, useRef } = require('../../index')
 const createLiveTree = require('../virtual/createTree')
 const filterDomNodes = require('../virtual/filterDomNodes')
 const vqua2string = require('vqua2string')
@@ -6,8 +6,57 @@ const vqua2string = require('vqua2string')
 describe('Functional components', () => {
   it('exports the functional public API without the internal Component class', () => {
     expect(Object.keys(require('../../index')).sort()).toEqual([
-      'functional', 'html', 'render', 'useEffect', 'useState',
+      'functional', 'html', 'render', 'useEffect', 'useRef', 'useState',
     ])
+  })
+
+  it('keeps a mutable ref per instance and attaches it to the hydrated DOM', () => {
+    let elementRef
+    let valueRef
+    let setVisible
+
+    function Input({ tag }) {
+      const [visible, set] = useState(true)
+      setVisible = set
+      elementRef = useRef(null)
+      valueRef = useRef(0)
+      return visible ? html.div({}, [html.h(tag, { ref: elementRef })]) : null
+    }
+
+    const root = document.createElement('main')
+    const template = tag => [html.h(Input, { tag })]
+    root.innerHTML = vqua2string(filterDomNodes(createLiveTree([], template('input'))))
+    expect(elementRef.current).toBe(null)
+    const input = root.firstChild.firstChild
+    let live = render(root, [], template('input'))
+    const savedRef = elementRef
+    valueRef.current = 7
+    expect(elementRef.current).toBe(input)
+
+    live = render(root, live, template('textarea'))
+    expect(elementRef).toBe(savedRef)
+    expect(elementRef.current).toBe(root.firstChild.firstChild)
+    expect(elementRef.current.tagName).toBe('TEXTAREA')
+    expect(valueRef.current).toBe(7)
+
+    setVisible(false)
+    expect(savedRef.current).toBe(null)
+    render(root, live, [])
+  })
+
+  it('clears an object ref when an existing tag changes or drops it', () => {
+    const first = { current: null }
+    const second = { current: null }
+    const root = document.createElement('main')
+    const live = render(root, [], [html.div({ ref: first })])
+    const div = root.firstChild
+
+    const updated = render(root, live, [html.div({ ref: second })])
+    expect(first.current).toBe(null)
+    expect(second.current).toBe(div)
+
+    render(root, updated, [html.div({})])
+    expect(second.current).toBe(null)
   })
 
   it('passes props and children to an unwrapped component function', () => {

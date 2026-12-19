@@ -52,3 +52,20 @@ interoperability, and public TypeScript declarations are outside this release ca
 The release candidate tag identifies the local-source release. Repository commands resolve
 the packages directly. Historical standalone builds and npm publishing are
 separate from this preview.
+
+## DOM refs
+
+`useRef(initialValue)` returns a stable object with a mutable `current` property.
+Changing that property does not trigger a render. Pass the object as a DOM tag's
+`ref` to access the element after mount or hydration. Vqua clears the ref when
+the element is removed or when the tag stops using that ref.
+
+```js
+function Search() {
+  const input = useRef(null)
+  return html.div({}, [
+    html.input({ ref: input }),
+    html.button({ onClick: () => input.current.focus() }, 'Focus search'),
+  ])
+}
+```
