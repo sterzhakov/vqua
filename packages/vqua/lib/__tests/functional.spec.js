@@ -1,4 +1,7 @@
-const { functional, html, render, useState, useEffect, useRef, useLayoutEffect } = require('../../index')
+const {
+  functional, html, render, useState, useEffect, useRef, useLayoutEffect,
+  useMemo, useCallback,
+} = require('../../index')
 const createLiveTree = require('../virtual/createTree')
 const filterDomNodes = require('../virtual/filterDomNodes')
 const vqua2string = require('vqua2string')
@@ -6,7 +9,7 @@ const vqua2string = require('vqua2string')
 describe('Functional components', () => {
   it('exports the functional public API without the internal Component class', () => {
     expect(Object.keys(require('../../index')).sort()).toEqual([
-      'functional', 'html', 'render', 'useEffect', 'useLayoutEffect', 'useRef', 'useState',
+      'functional', 'html', 'render', 'useCallback', 'useEffect', 'useLayoutEffect', 'useMemo', 'useRef', 'useState',
     ])
   })
 
@@ -110,6 +113,58 @@ describe('Functional components', () => {
     expect(root.textContent).toBe('1')
     render(root, live, [])
     expect(calls).toEqual(['setup:0', 'cleanup:0', 'setup:1', 'cleanup:1'])
+  })
+
+  it('memoizes values and callbacks using Object.is on the dependencies', () => {
+    const calculate = jasmine.createSpy('calculate').and.callFake(value => ({ value }))
+    const click = jasmine.createSpy('click')
+    let value
+    let callback
+    function View({ dependency }) {
+      value = useMemo(() => calculate(dependency), [dependency])
+      callback = useCallback(() => click(dependency), [dependency])
+      return html.button({ onClick: callback }, 'Click')
+    }
+    const root = document.createElement('main')
+    const template = dependency => [html.h(View, { dependency })]
+    let live = render(root, [], template(NaN))
+    const firstValue = value
+    const firstCallback = callback
+    live = render(root, live, template(NaN))
+    expect(value).toBe(firstValue)
+    expect(callback).toBe(firstCallback)
+    expect(calculate).toHaveBeenCalledTimes(1)
+    expect(click).not.toHaveBeenCalled()
+
+    live = render(root, live, template(0))
+    const zeroCallback = callback
+    render(root, live, template(-0))
+    expect(Object.is(value.value, -0)).toBe(true)
+    expect(callback).not.toBe(zeroCallback)
+    root.firstChild.click()
+    expect(click).toHaveBeenCalledTimes(1)
+    expect(Object.is(click.calls.mostRecent().args[0], -0)).toBe(true)
+    expect(calculate).toHaveBeenCalledTimes(3)
+  })
+
+  it('preserves the memo from the last successful render when a render throws', () => {
+    const cache = jasmine.createSpy('cache').and.callFake(number => number)
+    const recalculate = jasmine.createSpy('recalculate')
+    function View({ number, fail }) {
+      const memoized = useMemo(() => cache(number), [number])
+      useMemo(recalculate)
+      if (fail) throw new Error('failed render')
+      return html.p({}, memoized)
+    }
+    const root = document.createElement('main')
+    const template = (number, fail) => [html.h(View, { number, fail })]
+    const live = render(root, [], template(1))
+    expect(() => render(root, live, template(2, true))).toThrowError('failed render')
+    render(root, live, template(1))
+
+    expect(root.textContent).toBe('1')
+    expect(cache.calls.allArgs()).toEqual([[1], [2]])
+    expect(recalculate).toHaveBeenCalledTimes(3)
   })
 
   it('passes props and children to an unwrapped component function', () => {

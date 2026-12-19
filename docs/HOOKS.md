@@ -77,3 +77,25 @@ of `useEffect`. It runs synchronously after DOM changes and ref assignment.
 Use it to measure or adjust layout before the browser paints. Updates made by
 a layout effect are applied before Vqua returns from the commit. Layout effects
 are skipped during SSR and first run on the client after hydration.
+
+## Memoization
+
+`useMemo(calculate, dependencies)` caches a calculation result within a
+component instance. `useCallback(callback, dependencies)` caches the function
+itself and can keep a handler or effect dependency stable across renders.
+Both compare dependencies with `Object.is`. With an empty array, the result is
+reused until unmount. If the array is omitted, the value is recomputed or the
+function is replaced on each render.
+
+```js
+function FilteredTasks({ tasks, query, onSelect }) {
+  const visible = useMemo(
+    () => tasks.filter(task => task.text.includes(query)),
+    [tasks, query],
+  )
+  const select = useCallback(event => onSelect(event.target.value), [onSelect])
+  return html.select({ onChange: select }, visible.map(task =>
+    html.option({ key: task.id, value: task.id }, task.text),
+  ))
+}
+```

@@ -46,6 +46,28 @@ function useRef(initialValue) {
   return useSlot('ref', () => ({ ref: { current: initialValue } })).ref
 }
 
+function useMemo(calculate, dependencies) {
+  return useMemoizedValue('memo', calculate, dependencies)
+}
+
+function useCallback(callback, dependencies) {
+  return useMemoizedValue('callback', () => callback, dependencies)
+}
+
+function useMemoizedValue(kind, calculate, dependencies) {
+  const slot = useSlot(kind, () => ({ dependencies: undefined }))
+  if (!changed(slot.dependencies, dependencies)) return slot.value
+
+  const index = currentFrame.index - 1
+  const value = calculate()
+  currentFrame.slots[index] = {
+    kind,
+    value,
+    dependencies: dependencies === undefined ? undefined : [...dependencies],
+  }
+  return value
+}
+
 function useEffect(setup, dependencies) {
   registerEffect('effect', setup, dependencies)
 }
@@ -81,7 +103,7 @@ function functional(view) {
     render() {
       const previousFrame = currentFrame
       const frame = {
-        instance: this, index: 0, slots: this.slots || [],
+        instance: this, index: 0, slots: this.slots ? this.slots.slice() : [],
         effects: { effect: [], layoutEffect: [] },
       }
       currentFrame = frame
@@ -147,4 +169,4 @@ function functional(view) {
   }
 }
 
-module.exports = { functional, useState, useEffect, useRef, useLayoutEffect }
+module.exports = { functional, useState, useEffect, useRef, useLayoutEffect, useMemo, useCallback }

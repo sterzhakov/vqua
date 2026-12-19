@@ -1,4 +1,6 @@
-const { functional, useState, useEffect, useRef, useLayoutEffect } = require('./lib/virtual/functional')
+const {
+  functional, useState, useEffect, useRef, useLayoutEffect, useMemo, useCallback,
+} = require('./lib/virtual/functional')
 
 module.exports = {
   html: require('./lib/virtual/html'),
@@ -8,4 +10,6 @@ module.exports = {
   useEffect,
   useRef,
   useLayoutEffect,
+  useMemo,
+  useCallback,
 }
