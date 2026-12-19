@@ -18,6 +18,7 @@ module.exports = ({
   )
 
   const instance = new templateNode.class(newProps, injectedContext)
+  instance.parentContext = context || {}
 
   if (beforeRender) beforeRender(instance)
 

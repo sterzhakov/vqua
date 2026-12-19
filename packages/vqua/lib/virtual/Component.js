@@ -92,7 +92,12 @@ class Base {
 
     const newMergedState = Object.assign({}, this.state, newState)
 
-    const newContext = B.clone(this.node.context)
+    const parentContext = this.node.context
+    const newContext = B.clone(parentContext)
+    // Context providers carry their scope on an enumerable symbol.
+    for (const key of Object.getOwnPropertySymbols(parentContext)) {
+      newContext[key] = parentContext[key]
+    }
 
     const injectedContext = this.constructor.injectContext
       ? B.pick(newContext, ...this.constructor.injectContext())

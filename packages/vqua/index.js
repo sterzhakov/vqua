@@ -1,5 +1,6 @@
 const {
   functional, useState, useEffect, useRef, useLayoutEffect, useMemo, useCallback,
+  createContext, useContext,
 } = require('./lib/virtual/functional')
 
 module.exports = {
@@ -12,4 +13,6 @@ module.exports = {
   useLayoutEffect,
   useMemo,
   useCallback,
+  createContext,
+  useContext,
 }

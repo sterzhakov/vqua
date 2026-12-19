@@ -2,6 +2,30 @@ const Component = require('./Component')
 const { queueLayoutEffects } = require('./layoutEffects')
 
 let currentFrame = null
+const contextScope = Symbol('Vqua context scope')
+const contextDefaults = new WeakMap()
+
+function createContext(defaultValue) {
+  const context = {
+    Provider: class ContextProvider extends Component {
+      render() {
+        return this.props.childs
+      }
+
+      passContext() {
+        return {
+          [contextScope]: {
+            parent: this.parentContext[contextScope],
+            context,
+            value: this.props.value,
+          },
+        }
+      }
+    },
+  }
+  contextDefaults.set(context, defaultValue)
+  return Object.freeze(context)
+}
 
 function useSlot(kind, create) {
   const frame = currentFrame
@@ -44,6 +68,18 @@ function useState(initial) {
 
 function useRef(initialValue) {
   return useSlot('ref', () => ({ ref: { current: initialValue } })).ref
+}
+
+function useContext(context) {
+  useSlot('context', () => ({}))
+  if (!contextDefaults.has(context)) throw new TypeError('Expected a context created by createContext')
+
+  let scope = currentFrame.instance.parentContext[contextScope]
+  while (scope) {
+    if (scope.context === context) return scope.value
+    scope = scope.parent
+  }
+  return contextDefaults.get(context)
 }
 
 function useMemo(calculate, dependencies) {
@@ -169,4 +205,7 @@ function functional(view) {
   }
 }
 
-module.exports = { functional, useState, useEffect, useRef, useLayoutEffect, useMemo, useCallback }
+module.exports = {
+  functional, useState, useEffect, useRef, useLayoutEffect, useMemo, useCallback,
+  createContext, useContext,
+}

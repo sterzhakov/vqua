@@ -99,3 +99,25 @@ function FilteredTasks({ tasks, query, onSelect }) {
   ))
 }
 ```
+
+## Context
+
+Create a context once, at module scope. Render its `Provider` as a component and
+pass `value` along with the children. `useContext` reads from the closest provider
+of that context. The default applies outside a provider. A provider with an
+explicit `undefined` supplies `undefined`.
+
+```js
+const Theme = createContext('light')
+
+function Toolbar() {
+  const theme = useContext(Theme)
+  return html.div({ class: theme }, 'Toolbar')
+}
+
+function App({ theme }) {
+  return html.h(Theme.Provider, { value: theme }, [html.h(Toolbar)])
+}
+```
+
+Providers add no DOM nodes and work during SSR and hydration.

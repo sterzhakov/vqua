@@ -24,6 +24,7 @@ module.exports = ({
   liveInstance.props = newProps
   liveInstance.state = liveInstance.state
   liveInstance.context = injectedContext
+  liveInstance.parentContext = context || {}
 
   const keyParams = hasKey(templateNode.key)
     ? { key: templateNode.key }

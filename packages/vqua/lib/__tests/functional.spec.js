@@ -1,6 +1,6 @@
 const {
   functional, html, render, useState, useEffect, useRef, useLayoutEffect,
-  useMemo, useCallback,
+  useMemo, useCallback, createContext, useContext,
 } = require('../../index')
 const createLiveTree = require('../virtual/createTree')
 const filterDomNodes = require('../virtual/filterDomNodes')
@@ -9,7 +9,7 @@ const vqua2string = require('vqua2string')
 describe('Functional components', () => {
   it('exports the functional public API without the internal Component class', () => {
     expect(Object.keys(require('../../index')).sort()).toEqual([
-      'functional', 'html', 'render', 'useCallback', 'useEffect', 'useLayoutEffect', 'useMemo', 'useRef', 'useState',
+      'createContext', 'functional', 'html', 'render', 'useCallback', 'useContext', 'useEffect', 'useLayoutEffect', 'useMemo', 'useRef', 'useState',
     ])
   })
 
@@ -165,6 +165,78 @@ describe('Functional components', () => {
     expect(root.textContent).toBe('1')
     expect(cache.calls.allArgs()).toEqual([[1], [2]])
     expect(recalculate).toHaveBeenCalledTimes(3)
+  })
+
+  it('reads the closest provider across SSR, hydration and local state updates', () => {
+    const Theme = createContext('default')
+    const Locale = createContext('en')
+    let changeTheme
+    let increment
+
+    function Label() {
+      const [count, setCount] = useState(0)
+      increment = () => setCount(count + 1)
+      return html.p({}, [String(useContext(Theme)) + '/' + useContext(Locale) + ':' + count])
+    }
+    function Middle({ childs }) {
+      const [suffix, setSuffix] = useState('')
+      changeTheme = setSuffix
+      return html.h(Theme.Provider, { value: 'outer' + suffix }, [
+        html.h(Label),
+        ...childs,
+        html.h(Theme.Provider, { value: undefined }, [html.h(Label)]),
+      ])
+    }
+    const template = [
+      html.h(Label),
+      html.h(Locale.Provider, { value: 'ru' }, [
+        html.h(Middle, {}, [
+          html.h(Theme.Provider, { value: 'inner' }, [html.h(Label)]),
+        ]),
+      ]),
+    ]
+    const root = document.createElement('main')
+    root.innerHTML = vqua2string(filterDomNodes(createLiveTree([], template)))
+    expect(root.textContent).toBe('default/en:0outer/ru:0inner/ru:0undefined/ru:0')
+
+    const first = root.firstChild
+    render(root, [], template)
+    expect(root.firstChild).toBe(first)
+    increment()
+    changeTheme('!')
+
+    expect(root.textContent).toBe('default/en:0outer!/ru:0inner/ru:0undefined/ru:1')
+  })
+
+  it('passes context values by identity through local state renders and isolates roots', () => {
+    const fallback = {}
+    const supplied = { message: 'provided' }
+    const Context = createContext(fallback)
+    let setCount
+    const observed = []
+
+    function Reader() {
+      const value = useContext(Context)
+      observed.push(value)
+      return html.p({}, value.message)
+    }
+    function Parent() {
+      const [count, set] = useState(0)
+      setCount = set
+      return html.div({}, [html.h(Reader), String(count)])
+    }
+    const root = document.createElement('main')
+    const secondRoot = document.createElement('main')
+    render(root, [], [html.h(Context.Provider, { value: supplied }, [html.h(Parent)])])
+    render(secondRoot, [], [html.h(Reader)])
+    setCount(1)
+    expect(observed.length).toBe(3)
+    expect(observed[0]).toBe(supplied)
+    expect(observed[1]).toBe(fallback)
+    expect(observed[2]).toBe(supplied)
+    expect(root.textContent).toBe('provided1')
+    expect(secondRoot.textContent).toBe('')
+    expect(() => useContext(Context)).toThrowError(/while rendering/)
   })
 
   it('passes props and children to an unwrapped component function', () => {
