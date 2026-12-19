@@ -1,5 +1,6 @@
 const path = require('path')
 const vqua2string = require('vqua2string')
+const htmlHelpers = require('vqua/lib/virtual/html')
 const createLiveTree = require('vqua/lib/virtual/createTree')
 const filterDomNodes = require('vqua/lib/virtual/filterDomNodes')
 const B = require('berries')
@@ -18,7 +19,7 @@ module.exports = (request, response, params) => {
 
     if (!params.componentLayout) {
 
-      return Component.v(params.props)
+      return htmlHelpers.h(Component, params.props)
 
     }
 
@@ -29,9 +30,9 @@ module.exports = (request, response, params) => {
     const Container = require(containerPath)
 
     return (
-      Container.v(params.componentLayout.props,
-        Component.v(params.props)
-      )
+      htmlHelpers.h(Container, params.componentLayout.props, [
+        htmlHelpers.h(Component, params.props)
+      ])
     )
 
   })()

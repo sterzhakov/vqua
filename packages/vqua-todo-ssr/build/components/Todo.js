@@ -1,6 +1,6 @@
-const { functional, html, useState } = require('vqua')
+const { html, useState } = require('vqua')
 
-module.exports = functional(function Todo() {
+module.exports = function Todo() {
   const [tasks, setTasks] = useState(() => [
     { name: '111', id: 1, completed: false },
     { name: '222', id: 2, completed: false },
@@ -48,4 +48,4 @@ module.exports = functional(function Todo() {
       br()
     ))
   )
-})
+}

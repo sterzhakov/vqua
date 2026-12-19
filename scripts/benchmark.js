@@ -110,7 +110,8 @@ function countDomWrites(run, verify) {
 }
 
 function benchmarkRender(sizes, measure, assert) {
-  const { Component, html, render } = require('vqua')
+  const { html, render } = require('vqua')
+  const Component = require('vqua/lib/virtual/Component')
   const createLiveTree = require('vqua/lib/virtual/createTree')
   const filterDomNodes = require('vqua/lib/virtual/filterDomNodes')
   const vqua2string = require('vqua2string')

@@ -2,8 +2,25 @@ const hasKey = require('../hasKey')
 const { TAG_TYPE, TEXT_TYPE } = require('../../constants/nodeTypes')
 const tags = require('./tags')
 const B = require('berries')
+const { functional } = require('../functional')
+
+const adapters = new WeakMap()
 
 const h = (tag, props = {}, childs) => {
+
+  if (typeof tag === 'function') {
+
+    if (typeof tag.v === 'function') return tag.v(props, ...(childs || []))
+
+    let adapter = adapters.get(tag)
+    if (!adapter) {
+      adapter = functional(tag)
+      adapters.set(tag, adapter)
+    }
+
+    return adapter.v(props, ...(childs || []))
+
+  }
 
   const refParams = props.ref
     ? { ref: props.ref }

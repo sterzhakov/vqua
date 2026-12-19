@@ -1,23 +1,4 @@
-const { Component, html } = require('vqua')
+const { html } = require('vqua')
 
-class AppContainer extends Component {
-
-  render() {
-
-    const { p, span } = html
-
-    return (
-      p({},
-        'Hello ',
-        span({},
-          'world'
-        ),
-        '!'
-      )
-    )
-
-  }
-
-}
-
-module.exports = AppContainer
+module.exports = () =>
+  html.p({}, 'Hello ', html.span({}, 'world'), '!')

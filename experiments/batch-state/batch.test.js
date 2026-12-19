@@ -1,7 +1,8 @@
 const assert = require('node:assert/strict')
 const { test } = require('node:test')
 const { JSDOM } = require('jsdom')
-const { Component, html, render } = require('vqua')
+const { html, render } = require('vqua')
+const Component = require('vqua/lib/virtual/Component')
 const applyStateBatch = require('./applyStateBatch')
 
 function mount(t) {

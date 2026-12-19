@@ -1,4 +1,5 @@
-const { Component, html, render } = require('../../index')
+const { html, render } = require('../../index')
+const Component = require('../virtual/Component')
 const createLiveTree = require('../virtual/createTree')
 const filterDomNodes = require('../virtual/filterDomNodes')
 const vqua2string = require('vqua2string')

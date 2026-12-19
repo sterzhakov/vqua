@@ -4,17 +4,33 @@ const filterDomNodes = require('../virtual/filterDomNodes')
 const vqua2string = require('vqua2string')
 
 describe('Functional components', () => {
+  it('exports the functional public API without the internal Component class', () => {
+    expect(Object.keys(require('../../index')).sort()).toEqual([
+      'functional', 'html', 'render', 'useEffect', 'useState',
+    ])
+  })
+
+  it('passes props and children to an unwrapped component function', () => {
+    function Panel({ title, childs }) {
+      return html.section({}, html.h2({}, title), childs)
+    }
+
+    const root = document.createElement('main')
+    render(root, [], [html.h(Panel, { title: 'Title' }, [html.p({}, 'Content')])])
+    expect(root.innerHTML).toBe('<section><h2>Title</h2><p>Content</p></section>')
+  })
+
   it('keeps state, setters and DOM nodes with their keys during a reorder', () => {
     const setters = new Map()
     let initializations = 0
-    const Row = functional(({ label }) => {
+    function Row({ label }) {
       const [count, setCount] = useState(() => { initializations++; return 0 })
       const [suffix, setSuffix] = useState('!')
       setters.set(label, [setCount, setSuffix])
       return html.button({}, label + count + suffix)
-    })
+    }
     const root = document.createElement('main')
-    const rows = keys => keys.map(key => Row.v({ key, label: key }))
+    const rows = keys => keys.map(key => html.h(Row, { key, label: key }))
     const live = render(root, [], rows(['a', 'b']))
     const button = root.firstChild
     const [setCount, setSuffix] = setters.get('a')
@@ -59,12 +75,12 @@ describe('Functional components', () => {
 
   it('skips effects during SSR and runs them after hydration', (done) => {
     const effect = jasmine.createSpy('effect')
-    const Welcome = functional(() => {
+    function Welcome() {
       const [message] = useState('Hello')
       useEffect(effect, [])
       return html.h1({}, message)
-    })
-    const template = [Welcome.v()]
+    }
+    const template = [html.h(Welcome)]
     const root = document.createElement('main')
     root.innerHTML = vqua2string(filterDomNodes(createLiveTree([], template)))
     const heading = root.firstChild
@@ -128,6 +144,50 @@ describe('Functional components', () => {
       expect(root.innerHTML).toBe('<section><p>0</p></section>')
     }).then(() => {
       expect(calls).toEqual(['setup', 'cleanup', 'setup'])
+    }).then(done, done.fail)
+  })
+
+  it('commits updates from an effect before flushing the next effect', (done) => {
+    const calls = []
+    const root = document.createElement('main')
+    const View = functional(() => {
+      const [count, setCount] = useState(0)
+      useEffect(() => {
+        calls.push('setup:' + root.textContent)
+        if (count === 0) setCount(1)
+        return () => calls.push('cleanup:' + count)
+      }, [count])
+      return html.p({}, count)
+    })
+    const live = render(root, [], [View.v()])
+
+    Promise.resolve().then(() => {
+      expect(root.textContent).toBe('1')
+    }).then(() => {
+      expect(calls).toEqual(['setup:0', 'cleanup:0', 'setup:1'])
+      render(root, live, [])
+      expect(calls).toEqual(['setup:0', 'cleanup:0', 'setup:1', 'cleanup:1'])
+    }).then(done, done.fail)
+  })
+
+  it('keeps state updates synchronous and flushes the latest effect once', (done) => {
+    const effect = jasmine.createSpy('effect')
+    const root = document.createElement('main')
+    let update
+    const View = functional(() => {
+      const [count, setCount] = useState(0)
+      update = () => setCount(previous => previous + 1)
+      useEffect(() => { effect(count) }, [count])
+      return html.p({}, count)
+    })
+    render(root, [], [View.v()])
+    update()
+    expect(root.textContent).toBe('1')
+    update()
+    expect(root.textContent).toBe('2')
+
+    Promise.resolve().then(() => {
+      expect(effect.calls.allArgs()).toEqual([[2]])
     }).then(done, done.fail)
   })
 })

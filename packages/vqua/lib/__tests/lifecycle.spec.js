@@ -1,4 +1,5 @@
-const { Component, html, render } = require('../../index')
+const { html, render } = require('../../index')
+const Component = require('../virtual/Component')
 
 describe('Public API lifecycle and resources', () => {
 

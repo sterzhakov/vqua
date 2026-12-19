@@ -1,6 +1,6 @@
-const { functional, html } = require('vqua')
+const { html } = require('vqua')
 
-module.exports = functional(() => [
+module.exports = () => [
   html.h1({}, 'Welcome!'),
   html.p({}, 'Test page.'),
-])
+]

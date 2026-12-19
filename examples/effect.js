@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict')
-const { functional, html, render, useEffect, useState } = require('vqua')
+const { html, render, useEffect, useState } = require('vqua')
 
-const ResizeCounter = functional(() => {
+function ResizeCounter() {
   const [count, setCount] = useState(0)
 
   useEffect(() => {
@@ -11,7 +11,7 @@ const ResizeCounter = functional(() => {
   }, [])
 
   return html.p({}, `Resizes: ${count}`)
-})
+}
 
 async function main() {
   const cleanup = require('jsdom-global')()
@@ -24,7 +24,7 @@ async function main() {
       removeEventListener(name, listener)
     }
 
-    const live = render(root, [], [ResizeCounter.v()])
+    const live = render(root, [], [html.h(ResizeCounter)])
     await Promise.resolve()
     window.dispatchEvent(new window.Event('resize'))
     assert.equal(root.textContent, 'Resizes: 1')

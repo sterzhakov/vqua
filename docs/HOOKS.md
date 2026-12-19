@@ -1,11 +1,21 @@
-# Functional components in Vqua 2.0 beta
+# Functional components in Vqua 2.0
 
-`functional(view)` wraps a function in a reusable component constructor.
-Call it once when declaring the component. Use `View.v(props, ...children)` to
-build a template node. The wrapper receives props, including existing Vqua
-`props.childs`, and returns ordinary Vqua templates.
+Declare a plain function at module level and use `html.h(View, props, children)`
+to build its template node. Pass children as an array. The function receives
+props, including Vqua's `props.childs`, and returns ordinary Vqua templates.
+Vqua matches component identity by function reference, so declare functions
+outside other component bodies when their state should survive updates.
+
+The beta adapter `functional(view)` and its `View.v(props, ...children)`
+entry point are still available.
 
 ## Migrating a class component
+
+Starting with `2.0.0-rc.1`, `require('vqua').Component` is no longer exported.
+Replace `class View extends Component` with `function View(props) { … }`.
+At call sites, use `html.h(View, props, children)` in place of
+`View.v(props, ...children)`. The CommonJS entry point continues to export
+`html` and `render` alongside the new API.
 
 | Class component | Functional component |
 |---|---|
@@ -28,9 +38,8 @@ Cleanup runs before re-setup and when the component unmounts. Effects skipped
 by SSR first run on the client after hydration.
 
 Keep hooks at the top level and in the same order on every render. Vqua supports
-synchronous state updates and this effect queue. Existing class components and
-the CommonJS entry point remain supported. Automatic state batching, React
-interoperability, and public TypeScript declarations are outside this beta.
+synchronous state updates and this effect queue. Automatic state batching, React
+interoperability, and public TypeScript declarations are outside this release candidate.
 
 ## Examples
 
@@ -40,6 +49,6 @@ interoperability, and public TypeScript declarations are outside this beta.
   [SSR boilerplate](../packages/vqua-boilerplate-ssr/build/containers/WelcomeContainer.js)
   render functional components on the server and client.
 
-The beta tag identifies the local-source release. Repository commands resolve
+The release candidate tag identifies the local-source release. Repository commands resolve
 the packages directly. Historical standalone builds and npm publishing are
 separate from this preview.

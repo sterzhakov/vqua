@@ -27,16 +27,16 @@ Both commands bundle the local Vqua source and serve it on loopback.
 ## A component
 
 ```js
-const { functional, html, render, useState } = require('vqua')
+const { html, render, useState } = require('vqua')
 
-const Counter = functional(function Counter() {
+function Counter() {
   const [count, setCount] = useState(0)
   return html.button({
     onClick: () => setCount(previous => previous + 1)
   }, `Count: ${count}`)
-})
+}
 
-render(document.getElementById('app'), [], [Counter.v()])
+render(document.getElementById('app'), [], [html.h(Counter)])
 ```
 
 Run the [counter example](examples/counter.js) from the repository root on macOS
@@ -46,7 +46,7 @@ displays `Count: 1`.
 
 The [effect example](examples/effect.js) shows how a subscription is installed
 and cleaned up. Run it with `env NODE_PATH=./packages node examples/effect.js`.
-See the [hook and migration guide](docs/HOOKS.md) for the `2.0.0-beta.1` contract.
+See the [hook and migration guide](docs/HOOKS.md) for the `2.0.0-rc.1` contract.
 
 For larger examples, see the [Todo component](packages/vqua-todo-ssr/build/components/Todo.js)
 and the [boilerplate routes](packages/vqua-boilerplate-ssr/build/config/routes.js).

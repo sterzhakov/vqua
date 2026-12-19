@@ -1,4 +1,4 @@
-const { render } = require('vqua')
+const { html, render } = require('vqua')
 const Navigation = require('vqua-navigation')
 
 module.exports = (routes, containers) => {
@@ -9,7 +9,7 @@ module.exports = (routes, containers) => {
 
   navigation.onNavigate(({ componentName, params = {} }) => {
     const Component = containers[componentName]
-    liveNodes = render(app, liveNodes, [Component.v(params.props)], params.context)
+    liveNodes = render(app, liveNodes, [html.h(Component, params.props)], params.context)
   })
 
   const navigate = (url, data) => Promise.resolve(navigation.navigate(url, data))
